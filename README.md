@@ -26,7 +26,7 @@ This package is for the cases that route doesn't cover:
 
 ## Requirements
 
-Requires a Basis project from 2026-07-08 or later **and** LTCGI 1.7.4 or later. Depends on:
+Requires a Basis project from 2026-12-12 or later **and** LTCGI 1.7.4 or later. Depends on:
 
 - `com.basis.mediaplayer`, which ships with Basis
 - `at.pimaker.ltcgi`. Add it to `Packages/manifest.json` from its repository:

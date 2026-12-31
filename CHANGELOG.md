@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.1] - 2026-12-30
+
+Needs a Basis project from 2026-12-12 or later.
+
+### Added
+
+- A Content Police list, so worlds can load the adapter and LTCGI's runtime component.
+
+### Fixed
+
+- World scripts can no longer read a screen or webcam share from the texture the adapter gives LTCGI.
+
 ## [0.1.0] - 2026-11-02
 
 The first release.
