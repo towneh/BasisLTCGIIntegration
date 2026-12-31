@@ -208,6 +208,8 @@ namespace Basis.Integration.LTCGI
             if (placeholder == null)
             {
                 Bind(Texture2D.blackTexture);
+                // A copy left marked keeps Basis treating the share as still on show.
+                if (Basis.Scripts.Common.BasisProtectedTextures.IsProtected(rt)) ReleaseRT();
                 return;
             }
             EnsureRT(placeholder.width, placeholder.height);
@@ -299,6 +301,8 @@ namespace Basis.Integration.LTCGI
         private void CopyParts(Texture from, Vector2 scale, Vector2 offset)
         {
             Rect[] parts = Parts;
+            // Blit leaves its destination active, where world scripts could read it; put back whatever was.
+            RenderTexture previous = RenderTexture.active;
             if (parts.Length == 1)
             {
                 Graphics.Blit(from, rt, Vector2.Scale(scale, parts[0].size), offset + Vector2.Scale(scale, parts[0].min));
@@ -309,10 +313,8 @@ namespace Basis.Integration.LTCGI
                 // Cells with no part would otherwise blur stale or uninitialised texels into their neighbours.
                 if (columns * GridRows(parts.Length, columns) > parts.Length)
                 {
-                    RenderTexture previous = RenderTexture.active;
                     Graphics.SetRenderTarget(rt);
                     GL.Clear(false, true, Color.black);
-                    RenderTexture.active = previous;
                 }
                 // CopyTexture needs CopyTextureSupport.Basic. Every graphics API Basis builds for
                 // (D3D11, D3D12, Vulkan) has it; a GLES-only target without it would need a shader path.
@@ -324,6 +326,8 @@ namespace Basis.Integration.LTCGI
                 }
                 rt.GenerateMips();
             }
+            RenderTexture.active = previous;
+            Basis.Scripts.Common.BasisProtectedTextures.Follow(from, rt);
             blittedRects = SourceRects != null ? (Rect[])SourceRects.Clone() : null;
             blittedColumns = Columns;
         }
@@ -424,6 +428,7 @@ namespace Basis.Integration.LTCGI
                 partRT = null;
             }
             if (rt == null) return;
+            Basis.Scripts.Common.BasisProtectedTextures.Release(rt);
             rt.Release();
             if (Application.isPlaying) Destroy(rt); else DestroyImmediate(rt);
             rt = null;
